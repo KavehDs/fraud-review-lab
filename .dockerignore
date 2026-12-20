@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!requirements.txt
+!fraudlab/
+!fraudlab/*.py
+!reports/
+!reports/dashboard.html
+!reports/results.json
+!scripts/
+!scripts/verify.py

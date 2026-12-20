@@ -1,0 +1,73 @@
+{
+  "months": [
+    {
+      "month": 0,
+      "rows": 132440,
+      "fraud": 1500,
+      "velocity_mean": 6189.183,
+      "older": 25895
+    },
+    {
+      "month": 1,
+      "rows": 127620,
+      "fraud": 1198,
+      "velocity_mean": 5392.224,
+      "older": 23476
+    },
+    {
+      "month": 2,
+      "rows": 136979,
+      "fraud": 1198,
+      "velocity_mean": 5356.303,
+      "older": 26331
+    },
+    {
+      "month": 3,
+      "rows": 150936,
+      "fraud": 1392,
+      "velocity_mean": 4913.6,
+      "older": 28988
+    },
+    {
+      "month": 4,
+      "rows": 127691,
+      "fraud": 1452,
+      "velocity_mean": 4640.167,
+      "older": 23819
+    },
+    {
+      "month": 5,
+      "rows": 119323,
+      "fraud": 1411,
+      "velocity_mean": 4284.616,
+      "older": 20725
+    },
+    {
+      "month": 6,
+      "rows": 108168,
+      "fraud": 1450,
+      "velocity_mean": 4119.226,
+      "older": 21112
+    },
+    {
+      "month": 7,
+      "rows": 96843,
+      "fraud": 1428,
+      "velocity_mean": 3343.594,
+      "older": 12667
+    }
+  ],
+  "missing_codes": {
+    "prev_address_months_count": 712920,
+    "bank_months_count": 253635,
+    "current_address_months_count": 4254,
+    "session_length_in_minutes": 2015,
+    "device_distinct_emails_8w": 359
+  },
+  "credit_negative_one": 488,
+  "constant_fields": [
+    "device_fraud_count"
+  ],
+  "duplicate_rows": 0,
+  "null_cells": 0
+}

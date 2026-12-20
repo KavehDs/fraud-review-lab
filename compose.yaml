@@ -1,0 +1,19 @@
+services:
+  dashboard:
+    build:
+      context: .
+      target: dashboard
+    ports:
+      - "127.0.0.1:8080:8080"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  research:
+    profiles: ["research"]
+    build:
+      context: .
+      target: research
+    volumes:
+      - ./data:/lab/data
+      - ./artifacts:/lab/artifacts
+    network_mode: none

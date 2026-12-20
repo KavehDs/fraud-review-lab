@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="508" viewBox="0 0 1160 508" role="img" aria-labelledby="title desc">
+<title id="title">How the monthly fraud queue is evaluated</title>
+<desc id="desc">The original CSV stays local. Earlier months train the rankers. Forward checks choose a bounded update. Evaluation labels enter only after the monthly review queue is formed.</desc>
+<defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#487282"/></marker></defs>
+<rect width="1160" height="508" fill="#f3f6f5" rx="18"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#133247">
+<g font-weight="700" font-size="15" letter-spacing="2" fill="#02695d"><text x="34" y="41">01    DEVELOPMENT   /   MONTHS 0–5</text><text x="34" y="267">02    FROZEN REPLAY   /   MONTHS 6–7</text></g>
+<g fill="white" stroke="#cadad8" stroke-width="1.5">
+<rect x="34" y="63" width="236" height="133" rx="10"/><rect x="310" y="63" width="241" height="133" rx="10"/><rect x="591" y="63" width="248" height="133" rx="10"/><rect x="879" y="63" width="247" height="133" rx="10" fill="#133247"/>
+<rect x="34" y="289" width="236" height="129" rx="10"/><rect x="310" y="289" width="241" height="129" rx="10"/><rect x="591" y="289" width="248" height="129" rx="10" fill="#d9f3ea"/><rect x="879" y="289" width="247" height="129" rx="10"/></g>
+<g stroke="#487282" stroke-width="2.3" fill="none" marker-end="url(#arr)">
+<path d="M270 129H304"/><path d="M551 129H585"/><path d="M839 129H873"/><path d="M1002 196V228H431V283"/>
+<path d="M270 351H304"/><path d="M551 351H585"/><path d="M839 351H873"/><path d="M1002 458V424"/></g>
+<g font-size="21" font-weight="700"><text x="53" y="98">Local CSV</text><text x="329" y="98">Forward fits</text><text x="610" y="98">Rule selection</text><text x="898" y="98" fill="white">Freeze policy</text><text x="53" y="325">Closed batches</text><text x="329" y="325">Rank correction</text><text x="610" y="325">Top 5% per month</text><text x="898" y="325">Paired audit</text></g>
+<g font-size="17" fill="#37596c">
+<text x="53" y="134">Validate schema</text><text x="53" y="160">Prepare Parquet</text>
+<text x="329" y="134">Train on earlier months</text><text x="329" y="160">Score months 3, 4, 5</text>
+<text x="610" y="134">72 bounded rules</text><text x="610" y="160">Check gap and churn</text>
+<text x="898" y="134" fill="#a5e5d7">Save the selected rule</text><text x="898" y="160" fill="#a5e5d7">Hash code and models</text>
+<text x="53" y="359">Complete months</text><text x="53" y="384">No target column</text>
+<text x="329" y="359">Original + refit</text><text x="329" y="384">+ age-excluded XGBoost</text>
+<text x="610" y="359">One shared queue</text><text x="610" y="384">Stable input-order ties</text>
+<text x="898" y="359">Flags, misses, age gap</text><text x="898" y="384">Bootstrap intervals</text>
+<text x="1002" y="482" text-anchor="middle" fill="#9b4322" font-weight="700">Evaluation labels</text>
+<text x="34" y="476" font-size="16">Public output: aggregate results, reproducible code and an offline dashboard.</text></g></g></svg>
