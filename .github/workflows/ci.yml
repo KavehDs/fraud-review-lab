@@ -9,8 +9,8 @@ jobs:
       matrix:
         python: ['3.12', '3.13']
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
           cache: pip
@@ -26,15 +26,21 @@ jobs:
     runs-on: ubuntu-latest
     needs: checks
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker compose --profile research config -q
       - run: docker compose --profile research build
       - run: docker compose run --rm research
       - run: docker compose up -d dashboard
-      - run: curl --retry 8 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8080/ -o /tmp/dashboard.html && cmp /tmp/dashboard.html reports/dashboard.html
+      - name: Wait for the dashboard and verify the served HTML
+        run: |
+          curl --retry 8 --retry-all-errors --retry-delay 2 --max-time 5 \
+            -fsS http://127.0.0.1:8080/ -o /tmp/dashboard.html
+          cmp /tmp/dashboard.html reports/dashboard.html
+      - if: failure()
+        run: docker compose logs dashboard
       - if: always()
         run: docker compose down
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: offline-review-dashboard
           path: reports/dashboard.html
