@@ -1,5 +1,7 @@
 # Fraud Review Lab
 
+**[Launch interactive demo ↗](https://kavehds.github.io/fraud-review-lab/)** · [Demo source and tests](demo/)
+
 **Kaveh Kazemi** · Bank account fraud detection · Python, LightGBM and XGBoost
 
 **Which applications should reviewers see when they can check only 5% of each month's queue?**
@@ -25,7 +27,7 @@ All rankings used **10,250 reviews** across months 6 and 7. There were 2,878 fra
 
 ## Explore in two minutes
 
-1. Download [dashboard.html](reports/dashboard.html) and open it locally. It works offline and needs no credentials. Compare either month or both, and switch rankings to see the cases gained and lost.
+1. [Try the live demo](https://kavehds.github.io/fraud-review-lab/). Compare the age groups, then test your own criteria in **Decision test**. For the offline report, download [dashboard.html](reports/dashboard.html) and open it locally. It works offline and needs no credentials. Compare either month or both, and switch rankings to see the cases gained and lost.
 2. Open the [EDA notebook](notebooks/01_review_capacity.ipynb) on GitHub to inspect missing codes, prevalence, shifting traffic and subgroup outcomes.
 3. From the repository root, run `python scripts/verify.py`. This standard-library check reconciles counts, rates, paired changes and age groups against [the aggregate snapshot](reports/results.json).
 

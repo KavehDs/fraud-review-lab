@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Fraud Review Lab · Kaveh Kazemi</title>
+<meta name="author" content="Kaveh Kazemi">
+<meta name="description" content="Compare fraud detection models under a 5% review limit. Explore queue turnover, age disparities and uncertainty in a synthetic banking study.">
+<link rel="canonical" href="https://kavehds.github.io/fraud-review-lab/">
+<meta property="og:url" content="https://kavehds.github.io/fraud-review-lab/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fraud Review Lab | Kaveh Kazemi">
+<meta property="og:description" content="Only 5% of applications can be reviewed. Explore what changes when a new model reshuffles the queue.">
+<meta property="og:image" content="https://kavehds.github.io/fraud-review-lab/share.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fraud Review Lab, an interactive study of bank account fraud detection at fixed review capacity">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233d50dc'/%3E%3Cpath stroke='white' stroke-width='3' fill='none' d='M5 17h5l4-9 5 16 3-7h5'/%3E%3C/svg%3E">
+<style>/*STYLE*/</style></head>
+<body>
+<header><div class="wrap row"><div class="brand"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#495cee"/><path d="M6 19H11L15 9L21 27L25 17H30" fill="none" stroke="white" stroke-width="2.8" stroke-linejoin="round"/></svg>Fraud Review Lab</div>
+<div class="links"><span>Kaveh Kazemi</span><a href="https://github.com/KavehDs/fraud-review-lab" target="_blank" rel="noopener">GitHub ↗</a></div></div></header>
+<main class="wrap">
+<div class="row lead"><div><div class="eyebrow">BANK ACCOUNT FRAUD &nbsp; / &nbsp; SYNTHETIC BAF DATA</div>
+<h1>Review queue simulator</h1><p>Which applications make the cut when reviewers can check only 5% each month?</p></div>
+<button id="export">↓ &nbsp; Export comparison</button></div>
+<section class="toolbar">
+<label>Challenger<select id="model"><option value="new">Bounded update</option><option value="previous">Earlier ensemble</option><option value="reference">Refitted LightGBM</option></select></label>
+<div class="field">Baseline<strong>Original LightGBM</strong></div>
+<div class="field">Monthly capacity<strong>5% · Fixed</strong></div>
+<div class="field">Evaluation period<div class="switch" id="period"><button data-p="final">Both months</button><button data-p="6">Month 6</button><button data-p="7">Month 7</button></div></div>
+</section>
+<nav><button data-tab="0">Queue impact</button><button data-tab="1">Age breakdown</button><button data-tab="2">Model comparison</button><button data-tab="3">Decision test</button></nav>
+<section id="view" aria-live="polite"></section>
+<footer><div><b>Kaveh Kazemi</b> · Retrospective evaluation on synthetic BAF Base applications. Earlier experiments had examined both evaluation months. A referral is a request for review. No prevented losses or account decisions are measured.</div>
+<div class="links"><a href="https://github.com/KavehDs/fraud-review-lab/blob/main/MODEL_CARD.md">Model card ↗</a><a href="https://github.com/KavehDs/fraud-review-lab/blob/main/DATA.md">Data & attribution ↗</a></div></footer>
+</main><script>const periods=/*DATA*/;</script><script>/*CODE*/</script></body></html>
