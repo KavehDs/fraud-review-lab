@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Fraud Review Lab · Kaveh Kazemi</title>
+<meta name="author" content="Kaveh Kazemi">
+<meta name="description" content="Compare fraud detection models under a 5% review limit. Explore queue turnover, age disparities and uncertainty in a synthetic banking study.">
+<link rel="canonical" href="https://kavehds.github.io/fraud-review-lab/">
+<meta property="og:url" content="https://kavehds.github.io/fraud-review-lab/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fraud Review Lab | Kaveh Kazemi">
+<meta property="og:description" content="Only 5% of applications can be reviewed. Explore what changes when a new model reshuffles the queue.">
+<meta property="og:image" content="https://kavehds.github.io/fraud-review-lab/share.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fraud Review Lab, an interactive study of bank account fraud detection at fixed review capacity">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233d50dc'/%3E%3Cpath stroke='white' stroke-width='3' fill='none' d='M5 17h5l4-9 5 16 3-7h5'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+:root{--ink:#17243d;--grey:#566780;--line:#dee4ef;--blue:#354bd0;--mint:#047765;--red:#b34129}
+body{margin:0;color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif;background:#f4f6fb;font-variant-numeric:tabular-nums}
+.wrap{width:min(1190px,93%);margin:auto}
+header{background:#121f38;color:white}
+.row,.links,.brand,footer,.legend{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header .wrap{padding:18px 0}
+.brand{font-size:21px;font-weight:650;letter-spacing:-.7px;gap:11px}
+a{text-decoration:none;color:var(--blue);font-weight:600;white-space:nowrap}a:hover{text-decoration:underline}
+.links{font-size:14px;gap:24px;color:#d0d9eb}
+header a{color:white;border:1px solid #53627a;padding:7px 15px;border-radius:8px}
+.lead{padding:33px 0 23px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,3vw,40px);line-height:1.2;letter-spacing:-1.6px;margin:6px 0}
+.eyebrow{font-size:11px;letter-spacing:1.6px;font-weight:700;color:var(--blue)}
+h2{font-size:19px;letter-spacing:-.45px;margin-bottom:4px}h3{font-size:15px}
+p,small,footer,.legend{color:var(--grey)}p{font-size:14px}
+button,select{cursor:pointer;font:600 14px "Segoe UI",Arial,sans-serif;color:inherit;background:white;border-radius:8px;padding:10px 15px;border:1px solid var(--line)}
+button:hover,select:hover{color:var(--blue);background:#eff2ff}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #f59839;outline-offset:2px}
+#export,.primary{background:var(--blue);color:white;padding:13px 19px;border:0}#export:hover,.primary:hover{background:#2336ac}
+.toolbar,.box,.metric{border:1px solid var(--line);background:white;border-radius:15px;min-width:0}
+.toolbar{display:grid;grid-template-columns:1.1fr 1fr .85fr auto;align-items:center;padding:18px 23px;gap:20px}
+.field,label{color:var(--grey);font-size:12px;font-weight:600;display:block}
+.field{border-left:1px solid var(--line);padding-left:22px}
+.field strong,select,.switch{display:block;color:var(--ink);margin-top:5px}
+.field strong{font-size:15px;line-height:38px}
+select{width:100%;padding:9px 11px}
+.switch{background:#eff2f8;padding:4px;border-radius:9px;display:flex}
+.switch button{border:0;background:none;color:var(--grey);padding:8px 14px;font-size:13px}
+.switch [aria-pressed=true]{color:var(--blue);background:white;box-shadow:0 1px 5px #2135631f}
+nav{display:flex;gap:28px;border-bottom:1px solid #cfd7e6;margin:11px 0 21px}
+nav button{background:none;border:none;color:var(--grey);border-radius:0;padding:16px 0 14px;white-space:nowrap;border-bottom:3px solid transparent}
+nav [aria-pressed=true]{border-bottom-color:var(--blue);color:var(--blue)}
+.cards,.pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.pair{grid-template-columns:1.1fr 1fr}
+.metric{padding:20px 22px}
+.metric h3{color:var(--grey);font-size:14px;font-weight:600}
+.metric strong{display:block;letter-spacing:-1px;font-size:32px;line-height:1.4;margin:3px 0}
+.metric:first-child{color:white;background:#1a2c50;border-color:#1a2c50}
+.metric:first-child h3,.metric:first-child small{color:#d6e0f9}
+.box{padding:24px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px}
+.badge{font-size:12px;font-weight:600;padding:5px 10px;border-radius:6px;background:#edf0ff;color:var(--blue)}
+.pos{color:var(--mint)}.neg{color:var(--red)}
+.track{display:flex;height:17px;border-radius:5px;background:#eef1f7;overflow:hidden;margin:9px 0}
+.track i{transition:width .2s}
+.legend{justify-content:flex-start;flex-wrap:wrap;font-size:13px;margin:13px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.flow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:19px 0}
+.flow>div{border-radius:10px;padding:14px;background:#e8f7f3}
+.flow>div+div{background:#fff0eb}
+.flow b{display:block;font-size:25px;line-height:1.25}
+.flow span{font-size:13px;font-weight:600}
+.caption{font-size:13px;color:var(--grey);margin-top:12px}
+.interval{display:block;width:100%;margin:16px 0 7px}
+.callout{padding:19px 24px;border:1px solid #ced8fb;border-radius:13px;background:#edf2ff;display:flex;align-items:center;gap:20px;justify-content:space-between}
+.callout button{white-space:nowrap}
+.callout p{margin-top:4px;color:#3b4e73}
+.scroll{overflow:auto;margin:15px -24px 0}
+table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-size:14px}
+td,th{padding:15px 16px;border-bottom:1px solid #e8ecf3}
+th{font-size:13px;color:var(--grey);background:#f5f7fb}
+td:first-child,th:first-child{text-align:left;padding-left:24px}
+td:last-child,th:last-child{padding-right:24px}
+tr.selected{background:#eef1ff;color:#20379f;font-weight:600}
+.bar{margin:20px 0 10px}
+.bar>div{display:grid;grid-template-columns:86px 1fr 70px;align-items:center;gap:9px;font-size:13px}
+.bar b{text-align:right}
+.space{margin-top:18px}
+.gates label{margin:21px 0 12px;font-size:14px}
+output{float:right;color:var(--blue);font-weight:700}
+input[type=range]{display:block;accent-color:var(--blue);width:100%;margin:13px 0}
+footer{padding:22px 0 34px;border-top:1px solid var(--line);margin-top:24px;font-size:13px;gap:45px}
+footer .links{font-size:13px}
+@media(max-width:1000px){.toolbar,.cards{grid-template-columns:1fr 1fr}.field{border:0;padding:0}.switch button{flex:1;padding-inline:5px}.pair{grid-template-columns:1fr}.links{gap:12px}.lead,.callout,footer{align-items:flex-start;flex-wrap:wrap;gap:16px}.metric{padding:15px}.box{padding:18px}.scroll{margin-inline:-18px}}
+@media(max-width:630px){header .links span{display:none}.brand{font-size:17px}.brand svg{width:30px}.lead{padding:21px 0 15px}.eyebrow{font-size:10px}.toolbar{gap:10px;padding:14px}.toolbar label,.toolbar .field:last-child{grid-column:span 2}.field strong{line-height:22px;font-size:13px}.switch button{white-space:nowrap;font-size:12px}nav{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:8px 0 14px}nav button{font-size:13px;padding:12px 0}.cards{gap:9px}.metric strong{font-size:24px}.metric{padding:13px}.metric h3,small{font-size:12px}h2{font-size:17px}.row{flex-wrap:wrap;gap:8px}.box{padding:16px}.scroll{margin-inline:-16px}.flow>div{padding:12px}.flow span{font-size:12px}.callout{padding:16px}.bar>div{grid-template-columns:74px 1fr 55px}.links{font-size:12px}.legend{gap:8px}.badge{font-size:11px}#export{padding:10px 14px}footer{margin-top:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header><div class="wrap row"><div class="brand"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#495cee"/><path d="M6 19H11L15 9L21 27L25 17H30" fill="none" stroke="white" stroke-width="2.8" stroke-linejoin="round"/></svg>Fraud Review Lab</div>
+<div class="links"><span>Kaveh Kazemi</span><a href="https://github.com/KavehDs/fraud-review-lab" target="_blank" rel="noopener">GitHub ↗</a></div></div></header>
+<main class="wrap">
+<div class="row lead"><div><div class="eyebrow">BANK ACCOUNT FRAUD &nbsp; / &nbsp; SYNTHETIC BAF DATA</div>
+<h1>Review queue simulator</h1><p>Which applications make the cut when reviewers can check only 5% each month?</p></div>
+<button id="export">↓ &nbsp; Export comparison</button></div>
+<section class="toolbar">
+<label>Challenger<select id="model"><option value="new">Bounded update</option><option value="previous">Earlier ensemble</option><option value="reference">Refitted LightGBM</option></select></label>
+<div class="field">Baseline<strong>Original LightGBM</strong></div>
+<div class="field">Monthly capacity<strong>5% · Fixed</strong></div>
+<div class="field">Evaluation period<div class="switch" id="period"><button data-p="final">Both months</button><button data-p="6">Month 6</button><button data-p="7">Month 7</button></div></div>
+</section>
+<nav><button data-tab="0">Queue impact</button><button data-tab="1">Age breakdown</button><button data-tab="2">Model comparison</button><button data-tab="3">Decision test</button></nav>
+<section id="view" aria-live="polite"></section>
+<footer><div><b>Kaveh Kazemi</b> · Retrospective evaluation on synthetic BAF Base applications. Earlier experiments had examined both evaluation months. A referral is a request for review. No prevented losses or account decisions are measured.</div>
+<div class="links"><a href="https://github.com/KavehDs/fraud-review-lab/blob/main/MODEL_CARD.md">Model card ↗</a><a href="https://github.com/KavehDs/fraud-review-lab/blob/main/DATA.md">Data & attribution ↗</a></div></footer>
+</main><script>const periods={"6":{"legacy":{"n":108168,"tp":732,"fp":4676,"fn":718,"tn":102042,"reviews":5408,"precision":0.13535502958579881,"recall":0.5048275862068966,"fpr":0.04381641335107479,"older":{"n":21112,"tp":362,"fp":2063,"fn":209,"tn":18478,"reviews":2425,"precision":0.14927835051546393,"recall":0.6339754816112084,"fpr":0.10043327978189961},"younger":{"n":87056,"tp":370,"fp":2613,"fn":509,"tn":83564,"reviews":2983,"precision":0.124036205162588,"recall":0.42093287827076226,"fpr":0.030321315432191884},"gap":0.07011196434970773},"reference":{"n":108168,"tp":723,"fp":4685,"fn":727,"tn":102033,"reviews":5408,"precision":0.13369082840236687,"recall":0.4986206896551724,"fpr":0.043900747765138026,"older":{"n":21112,"tp":358,"fp":1978,"fn":213,"tn":18563,"reviews":2336,"precision":0.15325342465753425,"recall":0.626970227670753,"fpr":0.09629521444915048},"younger":{"n":87056,"tp":365,"fp":2707,"fn":514,"tn":83470,"reviews":3072,"precision":0.11881510416666667,"recall":0.4152445961319681,"fpr":0.03141209371410005},"gap":0.06488312073505043},"previous":{"n":108168,"tp":726,"fp":4682,"fn":724,"tn":102036,"reviews":5408,"precision":0.13424556213017752,"recall":0.5006896551724138,"fpr":0.043872636293783615,"older":{"n":21112,"tp":353,"fp":1909,"fn":218,"tn":18632,"reviews":2262,"precision":0.15605658709106984,"recall":0.6182136602451839,"fpr":0.09293607906138941},"younger":{"n":87056,"tp":373,"fp":2773,"fn":506,"tn":83404,"reviews":3146,"precision":0.11856325492689129,"recall":0.4243458475540387,"fpr":0.03217795931629089},"gap":0.060758119745098524},"new":{"n":108168,"tp":733,"fp":4675,"fn":717,"tn":102043,"reviews":5408,"precision":0.13553994082840237,"recall":0.5055172413793103,"fpr":0.04380704286062333,"older":{"n":21112,"tp":359,"fp":2023,"fn":212,"tn":18518,"reviews":2382,"precision":0.15071368597816961,"recall":0.6287215411558669,"fpr":0.09848595491942944},"younger":{"n":87056,"tp":374,"fp":2652,"fn":505,"tn":83525,"reviews":3026,"precision":0.12359550561797752,"recall":0.4254835039817975,"fpr":0.030773872378941018},"gap":0.06771208254048841},"previous_change":{"paired":{"gained":31,"lost":28,"tp_change_ci":[-12,18],"gap_change_ci":[-0.005938256042665147,-0.0023214517451582237]},"all":{"n":108168,"frauds":1450,"entered":450,"exited":450,"gained":31,"lost":28,"missed":724,"near":45},"older":{"n":21112,"frauds":571,"entered":142,"exited":216,"gained":11,"lost":16,"missed":218,"near":21},"younger":{"n":87056,"frauds":879,"entered":308,"exited":234,"gained":20,"lost":12,"missed":506,"near":24}},"new_vs_legacy":{"paired":{"gained":6,"lost":5,"tp_change_ci":[-5.024999999999977,8],"gap_change_ci":[-0.0033597231447815104,-0.0014281742699517564]},"all":{"n":108168,"frauds":1450,"entered":117,"exited":117,"gained":6,"lost":5,"missed":717,"near":11},"older":{"n":21112,"frauds":571,"entered":29,"exited":72,"gained":0,"lost":3,"missed":212,"near":3},"younger":{"n":87056,"frauds":879,"entered":88,"exited":45,"gained":6,"lost":2,"missed":505,"near":8}},"reference_vs_legacy":{"paired":{"gained":28,"lost":37,"tp_change_ci":[-25,7],"gap_change_ci":[-0.007271599995931901,-0.0032118946065333998]},"all":{"n":108168,"frauds":1450,"entered":570,"exited":570,"gained":28,"lost":37,"missed":727,"near":45},"older":{"n":21112,"frauds":571,"entered":172,"exited":261,"gained":12,"lost":16,"missed":213,"near":21},"younger":{"n":87056,"frauds":879,"entered":398,"exited":309,"gained":16,"lost":21,"missed":514,"near":24}},"previous_vs_legacy":{"paired":{"gained":34,"lost":40,"tp_change_ci":[-23,11],"gap_change_ci":[-0.011540319927948822,-0.0071774995419246245]},"all":{"n":108168,"frauds":1450,"entered":660,"exited":660,"gained":34,"lost":40,"missed":724,"near":52},"older":{"n":21112,"frauds":571,"entered":167,"exited":330,"gained":10,"lost":19,"missed":218,"near":20},"younger":{"n":87056,"frauds":879,"entered":493,"exited":330,"gained":24,"lost":21,"missed":506,"near":32}}},"7":{"legacy":{"n":96843,"tp":792,"fp":4050,"fn":636,"tn":91365,"reviews":4842,"precision":0.16356877323420074,"recall":0.5546218487394958,"fpr":0.04244615626473825,"older":{"n":12667,"tp":302,"fp":1306,"fn":116,"tn":10943,"reviews":1608,"precision":0.18781094527363185,"recall":0.722488038277512,"fpr":0.1066209486488693},"younger":{"n":84176,"tp":490,"fp":2744,"fn":520,"tn":80422,"reviews":3234,"precision":0.15151515151515152,"recall":0.48514851485148514,"fpr":0.03299425245893755},"gap":0.07362669618993176},"reference":{"n":96843,"tp":790,"fp":4052,"fn":638,"tn":91363,"reviews":4842,"precision":0.16315572077653862,"recall":0.5532212885154062,"fpr":0.04246711732956034,"older":{"n":12667,"tp":296,"fp":1245,"fn":122,"tn":11004,"reviews":1541,"precision":0.19208306294613886,"recall":0.7081339712918661,"fpr":0.10164095028165565},"younger":{"n":84176,"tp":494,"fp":2807,"fn":516,"tn":80359,"reviews":3301,"precision":0.14965162072099364,"recall":0.4891089108910891,"fpr":0.033751773561311114},"gap":0.06788917672034453},"previous":{"n":96843,"tp":787,"fp":4055,"fn":641,"tn":91360,"reviews":4842,"precision":0.16253614209004544,"recall":0.5511204481792717,"fpr":0.04249855892679348,"older":{"n":12667,"tp":289,"fp":1176,"fn":129,"tn":11073,"reviews":1465,"precision":0.19726962457337885,"recall":0.6913875598086124,"fpr":0.09600783737447954},"younger":{"n":84176,"tp":498,"fp":2879,"fn":512,"tn":80287,"reviews":3377,"precision":0.14746816701214097,"recall":0.49306930693069306,"fpr":0.03461751196402376},"gap":0.06139032541045578},"new":{"n":96843,"tp":797,"fp":4045,"fn":631,"tn":91370,"reviews":4842,"precision":0.16460140437835605,"recall":0.5581232492997199,"fpr":0.042393753602683014,"older":{"n":12667,"tp":299,"fp":1274,"fn":119,"tn":10975,"reviews":1573,"precision":0.19008264462809918,"recall":0.715311004784689,"fpr":0.10400849048901951},"younger":{"n":84176,"tp":498,"fp":2771,"fn":512,"tn":80395,"reviews":3269,"precision":0.15234016518813093,"recall":0.49306930693069306,"fpr":0.03331890435995479},"gap":0.07068958612906473},"previous_change":{"paired":{"gained":23,"lost":26,"tp_change_ci":[-17,11],"gap_change_ci":[-0.0088835226837179,-0.00416730468550136]},"all":{"n":96843,"frauds":1428,"entered":405,"exited":405,"gained":23,"lost":26,"missed":641,"near":33},"older":{"n":12667,"frauds":418,"entered":76,"exited":152,"gained":5,"lost":12,"missed":129,"near":13},"younger":{"n":84176,"frauds":1010,"entered":329,"exited":253,"gained":18,"lost":14,"missed":512,"near":20}},"new_vs_legacy":{"paired":{"gained":9,"lost":4,"tp_change_ci":[-2,12],"gap_change_ci":[-0.004176316904005249,-0.0017099273622109112]},"all":{"n":96843,"frauds":1428,"entered":111,"exited":111,"gained":9,"lost":4,"missed":631,"near":13},"older":{"n":12667,"frauds":418,"entered":13,"exited":48,"gained":1,"lost":4,"missed":119,"near":5},"younger":{"n":84176,"frauds":1010,"entered":98,"exited":63,"gained":8,"lost":0,"missed":512,"near":8}},"reference_vs_legacy":{"paired":{"gained":28,"lost":30,"tp_change_ci":[-17,13],"gap_change_ci":[-0.008269010271081352,-0.0031762486641140173]},"all":{"n":96843,"frauds":1428,"entered":514,"exited":514,"gained":28,"lost":30,"missed":638,"near":35},"older":{"n":12667,"frauds":418,"entered":94,"exited":161,"gained":4,"lost":10,"missed":122,"near":10},"younger":{"n":84176,"frauds":1010,"entered":420,"exited":353,"gained":24,"lost":20,"missed":516,"near":25}},"previous_vs_legacy":{"paired":{"gained":36,"lost":41,"tp_change_ci":[-22,12],"gap_change_ci":[-0.015160943247516396,-0.009294778021541323]},"all":{"n":96843,"frauds":1428,"entered":623,"exited":623,"gained":36,"lost":41,"missed":641,"near":48},"older":{"n":12667,"frauds":418,"entered":100,"exited":243,"gained":4,"lost":17,"missed":129,"near":13},"younger":{"n":84176,"frauds":1010,"entered":523,"exited":380,"gained":32,"lost":24,"missed":512,"near":35}}},"final":{"legacy":{"n":205011,"tp":1524,"fp":8726,"fn":1354,"tn":193407,"reviews":10250,"precision":0.14868292682926829,"recall":0.5295343988881167,"fpr":0.043169596255930504,"older":{"n":33779,"tp":664,"fp":3369,"fn":325,"tn":29421,"reviews":4033,"precision":0.1646417059261096,"recall":0.6713852376137512,"fpr":0.10274473924977127},"younger":{"n":171232,"tp":860,"fp":5357,"fn":1029,"tn":163986,"reviews":6217,"precision":0.1383303844297893,"recall":0.4552673372154579,"fpr":0.03163402089250811},"gap":0.07111071835726317},"reference":{"n":205011,"tp":1513,"fp":8737,"fn":1365,"tn":193396,"reviews":10250,"precision":0.14760975609756097,"recall":0.5257123002084781,"fpr":0.043224015870738576,"older":{"n":33779,"tp":654,"fp":3223,"fn":335,"tn":29567,"reviews":3877,"precision":0.16868712922362653,"recall":0.6612740141557129,"fpr":0.09829216224458677},"younger":{"n":171232,"tp":859,"fp":5514,"fn":1030,"tn":163829,"reviews":6373,"precision":0.13478738427742037,"recall":0.45473795659078875,"fpr":0.0325611333211293},"gap":0.06573102892345747},"previous":{"n":205011,"tp":1513,"fp":8737,"fn":1365,"tn":193396,"reviews":10250,"precision":0.14760975609756097,"recall":0.5257123002084781,"fpr":0.043224015870738576,"older":{"n":33779,"tp":642,"fp":3085,"fn":347,"tn":29705,"reviews":3727,"precision":0.17225650657365174,"recall":0.6491405460060667,"fpr":0.09408356206160415},"younger":{"n":171232,"tp":871,"fp":5652,"fn":1018,"tn":163691,"reviews":6523,"precision":0.1335275180131841,"recall":0.46109052408681844,"fpr":0.03337604743036323},"gap":0.06070751463124092},"new":{"n":205011,"tp":1530,"fp":8720,"fn":1348,"tn":193413,"reviews":10250,"precision":0.14926829268292682,"recall":0.5316191799861014,"fpr":0.043139912829671556,"older":{"n":33779,"tp":658,"fp":3297,"fn":331,"tn":29493,"reviews":3955,"precision":0.1663716814159292,"recall":0.6653185035389282,"fpr":0.10054894784995426},"younger":{"n":171232,"tp":872,"fp":5423,"fn":1017,"tn":163920,"reviews":6295,"precision":0.1385226370135028,"recall":0.46161990471148756,"fpr":0.03202376242301128},"gap":0.06852518542694297},"previous_change":{"paired":{"gained":54,"lost":54,"tp_change_ci":[-20,20],"gap_change_ci":[-0.006463754526609508,-0.0036147404448712978]},"all":{"n":205011,"frauds":2878,"entered":855,"exited":855,"gained":54,"lost":54,"missed":1365,"near":78},"older":{"n":33779,"frauds":989,"entered":218,"exited":368,"gained":16,"lost":28,"missed":347,"near":34},"younger":{"n":171232,"frauds":1889,"entered":637,"exited":487,"gained":38,"lost":26,"missed":1018,"near":44}},"new_vs_legacy":{"paired":{"gained":15,"lost":9,"tp_change_ci":[-4,16],"gap_change_ci":[-0.0033706342499985253,-0.0018131141213983252]},"all":{"n":205011,"frauds":2878,"entered":228,"exited":228,"gained":15,"lost":9,"missed":1348,"near":24},"older":{"n":33779,"frauds":989,"entered":42,"exited":120,"gained":1,"lost":7,"missed":331,"near":8},"younger":{"n":171232,"frauds":1889,"entered":186,"exited":108,"gained":14,"lost":2,"missed":1017,"near":16}},"reference_vs_legacy":{"paired":{"gained":56,"lost":67,"tp_change_ci":[-33,11],"gap_change_ci":[-0.0069399279372747355,-0.003825085815884349]},"all":{"n":205011,"frauds":2878,"entered":1084,"exited":1084,"gained":56,"lost":67,"missed":1365,"near":80},"older":{"n":33779,"frauds":989,"entered":266,"exited":422,"gained":16,"lost":26,"missed":335,"near":31},"younger":{"n":171232,"frauds":1889,"entered":818,"exited":662,"gained":40,"lost":41,"missed":1030,"near":49}},"previous_vs_legacy":{"paired":{"gained":70,"lost":81,"tp_change_ci":[-34.02499999999998,13],"gap_change_ci":[-0.012169123944208923,-0.008667812860356462]},"all":{"n":205011,"frauds":2878,"entered":1283,"exited":1283,"gained":70,"lost":81,"missed":1365,"near":100},"older":{"n":33779,"frauds":989,"entered":267,"exited":573,"gained":14,"lost":36,"missed":347,"near":33},"younger":{"n":171232,"frauds":1889,"entered":1016,"exited":710,"gained":56,"lost":45,"missed":1018,"near":67}}}};</script><script>'use strict';
+const $=s=>document.querySelector(s);
+const names={legacy:'Original LightGBM',reference:'Refitted LightGBM',previous:'Earlier ensemble',new:'Bounded update'};
+const n=x=>x.toLocaleString('en-US',{maximumFractionDigits:2});
+const signed=x=>x>0?'+'+n(x):n(x);
+const pct=x=>(x*100).toFixed(2)+'%';
+const pp=x=>(x*100).toFixed(2)+' pp';
+const metric=(title,val,sub)=>`<div class="metric"><h3>${title}</h3><strong>${val}</strong><small>${sub}</small></div>`;
+const cards=(...items)=>'<div class="cards">'+items.join('')+'</div>';
+const callout=(title,body,i,label)=>`<div class="callout"><div><h3>${title}</h3><p>${body}</p></div><button data-tab="${i}">${label} →</button></div>`;
+const bar=(ratio,color)=>`<div class="track"><i style="width:${100*ratio}%;background:${color}"></i></div>`;
+const table=(heads,rows)=>`<div class="scroll"><table><thead><tr>${heads.map(v=>'<th scope="col">'+v+'</th>').join('')}</tr></thead><tbody>${rows.map(([key,...row])=>`<tr class="${key===model?'selected':''}">${row.map(v=>'<td>'+v+'</td>').join('')}</tr>`).join('')}</tbody></table></div>`;
+let model='new',period='final',tab=0;
+let a,b,c,d,delta,young,old,lo,hi;
+const criteria=[1,0,7];
+function interval(){
+ const lim=Math.ceil(Math.max(Math.abs(lo),Math.abs(hi),Math.abs(delta))/5)*5;
+ const x=v=>240+v/lim*198;
+ return `<svg class="interval" viewBox="0 0 480 126" role="img" aria-label="95% paired interval from ${n(lo)} to ${n(hi)}, estimate ${signed(delta)}" font-size="15" fill="#435574">
+ <rect x="14" y="6" width="452" height="112" rx="12" fill="#f5f7fc"/>
+ <path d="M42 67H438" stroke="#c6d0e3" stroke-width="2"/>
+ <path d="M240 16V90" stroke="#8392aa" stroke-dasharray="4 4" stroke-width="2"/>
+ <path d="M${x(lo)} 67H${x(hi)}" stroke="#99a9ff" stroke-width="11" stroke-linecap="round"/>
+ <path d="M${x(lo)} 55v24 M${x(hi)} 55v24" stroke="#364cd2" stroke-width="2"/>
+ <circle cx="${x(delta)}" cy="67" r="9" stroke="white" stroke-width="3" fill="#354bd0"/>
+ <g text-anchor="middle"><text x="${x(delta)}" y="39" font-size="21" font-weight="700" fill="#354bd0">${signed(delta)}</text>
+ <text x="42" y="105">−${lim}</text><text x="240" y="105">0</text><text x="438" y="105">+${lim}</text></g></svg>`;
+}
+function impact(){
+ const swapped=c.all.entered;
+ return cards(metric('Frauds flagged',n(a.tp),'of '+n(a.tp+a.fn)+' labeled frauds'),metric('Review slots',n(a.reviews),n(a.n)+' applications'),metric('Recall',pct(a.recall),pct(b.recall)+' baseline'),metric('False alerts',n(a.fp),signed(a.fp-b.fp)+' vs baseline'))+
+ `<div class="pair"><article class="box"><div class="row"><h2>Inside the review queue</h2><span class="badge">${pct(swapped/a.reviews)} replaced</span></div>
+ <div class="line"><b>${n(a.reviews-swapped)} shared</b><b>${n(swapped)} swapped</b></div>
+ <div class="track"><i style="width:${100*(1-swapped/a.reviews)}%;background:#4055da"></i><i style="flex:1;background:#f3ad42"></i></div>
+ <div class="flow"><div class="pos"><b>+${c.all.gained}</b><span>Frauds gained</span></div><div class="neg"><b>−${c.all.lost}</b><span>Frauds lost</span></div></div>
+ <p>Each new referral displaced one application. The two rankings flagged ${n(a.tp-c.all.gained)} frauds in common.</p></article>
+ <article class="box"><div class="row"><h2>Net change in frauds flagged</h2><span class="badge">95% interval</span></div>
+ ${interval()}<h3>Paired estimate &nbsp; ${signed(delta)} &nbsp; [${signed(lo)}, ${signed(hi)}]</h3>
+ <p class="caption">${lo<=0&&hi>=0?'The interval includes zero. A gain is uncertain.':'The interval excludes zero for these queues.'} Based on 10,000 paired bootstrap draws with rankings held fixed.</p></article></div>`+
+ callout('Who gains from the change?',`Frauds flagged changed by ${signed(young)} for applicants under 50 and ${signed(old)} for those aged 50+. The false-positive rate gap moved from ${pp(b.gap)} to ${pp(a.gap)}.`,1,'Explore age groups');
+}
+function age(){
+ function group(key,label,change){
+  const u=b[key],v=a[key];
+  const bars=[['Original',u,'#9babc7'],['Challenger',v,'#4055da']].map(([l,z,color])=>`<div><span>${l}</span>${bar(z.fpr/.15,color)}<b>${pct(z.fpr)}</b></div>`).join('');
+  return `<article class="box"><div class="row"><h2>${label}</h2><span class="badge">${n(v.n)} applications</span></div>
+  <div class="bar">${bars}</div><p>False-positive rate · shared scale from 0% to 15%</p>
+  ${table(['Outcome','Original','Challenger','Change'],[['','Frauds flagged',n(u.tp),n(v.tp),signed(change)],['','Frauds missed',n(u.fn),n(v.fn),signed(v.fn-u.fn)],['','False alerts',n(u.fp),n(v.fp),signed(v.fp-u.fp)],['','Review slots',n(u.reviews),n(v.reviews),signed(v.reviews-u.reviews)]])}
+  <p class="caption">${n(c[key].gained)} frauds gained and ${n(c[key].lost)} lost among exchanged referrals.</p></article>`;
+ }
+ const bounds=c.paired.gap_change_ci;
+ return cards(metric('Age gap',pp(a.gap),pp(b.gap)+' baseline'),metric('Gap change',pp(a.gap-b.gap),'Absolute FPR gap'),metric('Under 50',signed(young),'Change in frauds flagged'),metric('Age 50+',signed(old),'Change in frauds flagged'))+
+ '<div class="pair">'+group('younger','Under 50',young)+group('older','Age 50+',old)+'</div>'+
+ callout('How to read the gap',`False-positive rate (FPR) is the fraction of legitimate applications referred for review. The gap is the absolute difference between groups in percentage points. The paired 95% interval for its change is ${pp(bounds[0])} to ${pp(bounds[1])}. A smaller gap alone cannot establish fairness.`,3,'Test a decision');
+}
+function compare(){
+ const rows=Object.entries(names).map(([k,l])=>{
+  const v=d[k];return [k,l,n(v.reviews),n(v.tp),n(v.fn),n(v.fp),pct(v.precision),pct(v.recall),pp(v.gap)];
+ });
+ const months=['6','7','final'].map(m=>{
+  const s=periods[m],r=s[model+'_vs_legacy'];
+  return [period===m?model:'',m==='final'?'Both months':'Month '+m,n(s.legacy.tp),n(s[model].tp),r.all.gained,r.all.lost,signed(s[model].tp-s.legacy.tp),r.paired.tp_change_ci.map(signed).join(' to ')];
+ });
+ return `<article class="box"><h2>Same capacity, four rankings</h2><p>Each month contributes the integer part of 5% of its applications. Precision measures the share of referrals labeled as fraud.</p>
+ ${table(['Ranking','Reviews','Flagged frauds','Missed frauds','False alerts','Precision','Recall','Age gap'],rows)}</article>
+ <article class="box space"><h2>Monthly consistency</h2><p>${names[model]} compared with the original. The highlighted row is the selected period.</p>
+ ${table(['Period','Original','Challenger','Gained','Lost','Net','95% interval'],months)}
+ <p class="caption">Periods are dataset indices. Combined rates use pooled counts. Uncertainty excludes retraining, model selection and future shifts.</p></article>
+ <div class="space">${callout('Why keep a baseline?','The original LightGBM used data through month 4. Newer components used labels through month 5. The bounded update limits the influence of a refit and an age-excluded XGBoost component. The combined ranking can still reflect age.',0,'See queue impact')}</div>`;
+}
+function decision(){
+ const labels=['Minimum additional frauds flagged','Maximum frauds lost per group (net)','Maximum FPR gap (pp)'];
+ const sliders=criteria.map((v,i)=>`<label>${labels[i]}<output id="out${i}">${v}</output><input type="range" min="0" max="${[30,30,15][i]}" step="${i===2?.1:1}" data-rule="${i}" value="${v}"></label>`).join('');
+ return `<div class="pair"><article class="box gates"><h2>Set your review criteria</h2><p>Illustrative thresholds for the selected period. These controls leave model outcomes unchanged.</p>${sliders}<button id="reset">Reset criteria</button></article>
+ <article class="box"><h2>Would the challenger qualify?</h2><p>Three thresholds plus a fixed check for evidence of improvement.</p><div id="checks"></div></article></div>`+
+ callout('Research recommendation','Keep the original queue during a parallel evaluation on fresh, fully labeled periods. Agree on service and subgroup criteria before measuring outcomes. Passing this simulation does not authorize deployment.',2,'Compare rankings');
+}
+function check(){
+ const decline=Math.max(0,-young,-old);
+ const rules=[['Net gain',signed(delta),delta>=criteria[0]],['Largest group decline',decline,decline<=criteria[1]],['FPR gap',pp(a.gap),a.gap*100<=criteria[2]],['95% lower bound > 0',signed(lo),lo>0]];
+ $('#checks').innerHTML=rules.map(([l,v,pass])=>`<div class="line"><span>${l}</span><b class="${pass?'pos':'neg'}">${v} · ${pass?'Pass':'Fail'}</b></div>`).join('')+`<h3 class="space">${rules.filter(x=>x[2]).length} of 4 checks passed</h3><p>Comparisons use unrounded values.</p>`;
+}
+function render(){
+ d=periods[period];a=d[model];b=d.legacy;c=d[model+'_vs_legacy'];
+ delta=a.tp-b.tp;young=a.younger.tp-b.younger.tp;old=a.older.tp-b.older.tp;
+ [lo,hi]=c.paired.tp_change_ci;
+ document.querySelectorAll('nav button').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.tab===tab));
+ document.querySelectorAll('[data-p]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.p===period));
+ $('#view').innerHTML=[impact,age,compare,decision][tab]();
+ if(tab===3){
+  check();
+  document.querySelectorAll('[data-rule]').forEach(el=>el.oninput=()=>{
+   const i=el.dataset.rule;criteria[i]=+el.value;$('#out'+i).value=el.value;check();
+  });
+  $('#reset').onclick=()=>{criteria.splice(0,3,1,0,7);render()};
+ }
+}
+$('#model').onchange=e=>{model=e.target.value;render()};
+document.addEventListener('click',e=>{
+ const el=e.target.closest('button');
+ if(!el)return;
+ if(el.dataset.p){period=el.dataset.p;render()}
+ if(el.dataset.tab!==undefined){
+  const jump=el.closest('.callout');tab=+el.dataset.tab;render();
+  if(jump)$('nav').scrollIntoView();
+ }
+});
+$('#export').onclick=()=>{
+ const rows=[['period','ranking','group','applications','reviews','frauds_flagged','frauds_missed','false_alerts','true_negatives','precision','recall','false_positive_rate']];
+ for(const [k,l] of Object.entries(names))for(const g of ['all','younger','older']){
+  const v=g==='all'?d[k]:d[k][g];
+  rows.push([period==='final'?'months_6_7':'month_'+period,l,{all:'All',younger:'Under 50',older:'Age 50+'}[g],v.n,v.reviews,v.tp,v.fn,v.fp,v.tn,v.precision,v.recall,v.fpr]);
+ }
+ const link=document.createElement('a');
+ link.download='fraud-review-'+period+'.csv';
+ link.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\r\n')+'\r\n'],{type:'text/csv'}));
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+};
+render();
+</script></body></html>
